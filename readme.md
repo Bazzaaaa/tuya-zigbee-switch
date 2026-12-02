@@ -3,12 +3,14 @@
 [![StandWithUkraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://github.com/vshymanskyy/StandWithUkraine/blob/main/docs/README.md)
 [![Discord](https://img.shields.io/discord/1405486711412359278.svg?logo=discord&logoColor=white&label=Chat&color=blue)](https://discord.gg/4HAg2Fr565)
 
-# 🔓 Custom firmware for Tuya Zigbee switches
+# 🔓 Custom firmware for the UNSH LW-US-4P switch
 
-Feature-rich custom firmware for Telink/Silabs Zigbee switches, modules, sockets
+Focused fork of [romasku/tuya-zigbee-switch](https://github.com/romasku/tuya-zigbee-switch)
+with firmware, Z2M integration and tooling for one device only:
 
-- Already **160+** [supported_devices.md](./docs/supported_devices.md)
-- Port new devices: [contribute/porting.md](./docs/contribute/porting.md)
+- **UNSH LW-US-4P** 4-gang touch switch (ZTU / TLSR8258, `_TZ3000_ggl9xhem`)
+  — see [supported_devices.md](./docs/supported_devices.md)
+- Build it with `BOARD=SWITCH_UNSH_LW_US_4P make board/build`
 
 ## 🤔 Why?
 

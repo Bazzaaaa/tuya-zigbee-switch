@@ -19,8 +19,7 @@ help:
 	@echo "  Z2M Indexes        - Zigbee2MQTT OTA index updates"
 	@echo ""
 	@echo "Example Usage:"
-	@echo "  BOARD=TUYA_TS0012 make build"
-	@echo "  BOARD=MOES_3_GANG_SWITCH DEVICE_TYPE=router make build"
+	@echo "  BOARD=SWITCH_UNSH_LW_US_4P make build"
 	@echo ""
 
 # Parse version from VERSION file
@@ -52,7 +51,7 @@ FILE_VERSION = 0x$(VERSION_MAJOR)$(VERSION_MINOR)$(VERSION_PATCH_HEX)30$(STACK_B
 NVM_MIGRATIONS_VERSION := $(shell cat NVM_MIGRATIONS_VERSION 2>/dev/null || echo "1")
 
 PROJECT_NAME := tlc_switch
-BOARD ?= TUYA_TS0012
+BOARD ?= SWITCH_UNSH_LW_US_4P
 DEVICE_DB_FILE := device_db.yaml
 
 # ==============================================================================
