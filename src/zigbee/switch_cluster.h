@@ -24,8 +24,9 @@ typedef struct {
     uint8_t              relay_mode;
     uint8_t              relay_index;
     uint8_t              binded_mode;
+    uint32_t             heartbeat; // Last heartbeat value written by the controller
     button_t *           button;
-    hal_zigbee_attribute attr_infos[8];
+    hal_zigbee_attribute attr_infos[9];
     uint16_t             multistate_state;
     hal_zigbee_attribute multistate_attr_infos[4];
     uint8_t              level_move_rate;
@@ -42,7 +43,11 @@ void switch_cluster_callback_attr_write_trampoline(uint8_t endpoint,
 void update_switch_clusters(void);
 
 // Put every switch back to the default relay mode (button controls the relay).
-// Used when the network is lost. Does not write to NV.
+// Used when the network is lost or the HA heartbeat expires. Does not write to NV.
 void switch_clusters_reset_relay_mode(void);
+
+// Check whether the HA heartbeat has expired and, if so, fall back to normal
+// button control. Safe to call from the main loop on every iteration.
+void switch_cluster_heartbeat_update(void);
 
 #endif

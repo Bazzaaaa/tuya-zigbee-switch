@@ -74,6 +74,7 @@
 #define ZCL_ATTR_ONOFF_CONFIGURATION_SWITCH_LONG_PRESS_DUR     0xff03
 #define ZCL_ATTR_ONOFF_CONFIGURATION_SWITCH_LEVEL_MOVE_RATE    0xff04
 #define ZCL_ATTR_ONOFF_CONFIGURATION_SWITCH_BINDING_MODE       0xff05
+#define ZCL_ATTR_ONOFF_CONFIGURATION_SWITCH_HEARTBEAT          0xff06
 
 
 // Multistate cluster
@@ -158,8 +159,8 @@
 #define ZCL_ONOFF_CONFIGURATION_RELAY_MODE_RISE                        0x01
 #define ZCL_ONOFF_CONFIGURATION_RELAY_MODE_LONG                        0x02
 #define ZCL_ONOFF_CONFIGURATION_RELAY_MODE_SHORT                       0x03
-// Relay mode used at boot and whenever the network is lost: the button
-// controls the relay normally. Never restored from NV (see switch_cluster.c).
+// Relay mode used at boot, on network loss and when the HA heartbeat expires:
+// the button controls the relay normally. Never restored from NV.
 #define ZCL_ONOFF_CONFIGURATION_RELAY_MODE_DEFAULT                     ZCL_ONOFF_CONFIGURATION_RELAY_MODE_SHORT
 
 #define ZCL_ONOFF_CONFIGURATION_BINDED_MODE_RISE                       0x01

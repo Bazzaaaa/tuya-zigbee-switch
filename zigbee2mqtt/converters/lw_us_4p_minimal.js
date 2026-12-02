@@ -71,6 +71,18 @@ const romasku = {
             description: "Which internal relay it should trigger",
             entityCategory: "config",
         }),
+    heartbeat: (name, endpointName) =>
+        numeric({
+            name,
+            endpointNames: [endpointName],
+            cluster: "genOnOffSwitchCfg",
+            attribute: { ID: 0xff06, type: Zcl.DataType.UINT32 }, // uint32
+            description: "HA heartbeat: write the current Unix timestamp every few seconds. If no write arrives for 10 seconds, the buttons take back control of the relays",
+            valueMin: 0,
+            valueMax: 4294967295,
+            access: "ALL",
+            entityCategory: "config",
+        }),
     bindedMode: (name, endpointName) =>
         enumLookup({
             name,
@@ -446,6 +458,8 @@ const definitions = [
                 romasku.pressAction(`switch_${n}_press_action`, `switch_${n}`),
                 romasku.relayMode(`switch_${n}_relay_mode`, `switch_${n}`),
             ]),
+            // HA liveness: one shared heartbeat for all four gangs
+            romasku.heartbeat("heartbeat", "switch_0"),
             // LEDs: network LED on B5, shared blue backlight on C4 (wired as relay 1's indicator)
             romasku.networkIndicator("network_led", "switch_0"),
             romasku.relayIndicator("backlight", "relay_0"),

@@ -9,6 +9,7 @@
 #include "hal/zigbee_ota.h"
 #include "zigbee/battery_cluster.h"
 #include "zigbee/general_commands.h"
+#include "zigbee/switch_cluster.h"
 #ifdef END_DEVICE
 #include "zigbee/poll_control_cluster.h"
 #endif
@@ -59,6 +60,8 @@ void app_task() {
 #ifdef END_DEVICE
     poll_control_cluster_update();
 #endif
+
+    switch_cluster_heartbeat_update();
 
     // TODO: add jitter to avoid all devices trying to join at once
     if (hal_zigbee_get_network_status() != HAL_ZIGBEE_NETWORK_JOINED &&

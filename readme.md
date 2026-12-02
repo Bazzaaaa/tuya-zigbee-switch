@@ -68,6 +68,7 @@ Some quick links:
 - ⚙️ [usage/](./docs/usage/)
   - [endpoints.md](./docs/usage/endpoints.md) 
   - [change_device_type.md](./docs/usage/change_device_type.md)
+  - [heartbeat.md](./docs/usage/heartbeat.md) (HA heartbeat → dumb-mode fallback)
 
 ## 💬 Chat
 

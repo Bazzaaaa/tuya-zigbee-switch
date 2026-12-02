@@ -8,6 +8,7 @@
 #include "hal/printf_selector.h"
 #include "hal/system.h"
 #include "hal/tasks.h"
+#include "hal/timer.h"
 #include "relay_cluster.h"
 #include "zigbee_commands.h"
 
@@ -33,6 +34,14 @@ static bool switch_cluster_has_valid_relay(
     const zigbee_switch_cluster *cluster);
 
 zigbee_switch_cluster *switch_cluster_by_endpoint[10];
+
+// HA writes the heartbeat attribute periodically over Z2M. If it stops for
+// longer than this, the buttons take back control of the relays ("dumb" mode).
+#define HEARTBEAT_TIMEOUT_MS 10000
+
+static uint32_t last_heartbeat_ms  = 0;
+static bool     heartbeat_seen     = false;
+static bool     heartbeat_expired  = false;
 
 static void sync_switch_indicator_led(zigbee_switch_cluster *cluster) {
     if (cluster->indicator_led == NULL) {
@@ -60,6 +69,21 @@ void update_switch_clusters() {
     for (int i = 0; i < switch_clusters_cnt; i++) {
         sync_switch_indicator_led(&switch_clusters[i]);
     }
+}
+
+void switch_cluster_heartbeat_update(void) {
+    if (!heartbeat_seen || heartbeat_expired) {
+        return;
+    }
+    // Signed subtraction handles hal_millis() wraparound.
+    if ((int32_t)(hal_millis() - last_heartbeat_ms) < HEARTBEAT_TIMEOUT_MS) {
+        return;
+    }
+
+    printf("HA heartbeat expired, falling back to normal button control\r\n");
+    heartbeat_expired = true;
+    switch_clusters_reset_relay_mode();
+    update_switch_clusters();
 }
 
 static bool switch_cluster_has_valid_relay(const zigbee_switch_cluster *cluster) {
@@ -126,11 +150,13 @@ void switch_cluster_add_to_endpoint(zigbee_switch_cluster *cluster,
                ZCL_DATA_TYPE_UINT8, ATTR_WRITABLE, cluster->level_move_rate);
     SETUP_ATTR(7, ZCL_ATTR_ONOFF_CONFIGURATION_SWITCH_BINDING_MODE,
                ZCL_DATA_TYPE_ENUM8, ATTR_WRITABLE, cluster->binded_mode);
+    SETUP_ATTR(8, ZCL_ATTR_ONOFF_CONFIGURATION_SWITCH_HEARTBEAT,
+               ZCL_DATA_TYPE_UINT32, ATTR_WRITABLE, cluster->heartbeat);
 
     // Configuration
     endpoint->clusters[endpoint->cluster_count].cluster_id =
         ZCL_CLUSTER_ON_OFF_SWITCH_CONFIG;
-    endpoint->clusters[endpoint->cluster_count].attribute_count = 8;
+    endpoint->clusters[endpoint->cluster_count].attribute_count = 9;
     endpoint->clusters[endpoint->cluster_count].attributes      = cluster->attr_infos;
     endpoint->clusters[endpoint->cluster_count].is_server       = 1;
     endpoint->cluster_count++;
@@ -466,6 +492,15 @@ void synchronize_multistate_state(zigbee_switch_cluster *cluster) {
 void switch_cluster_on_write_attr(zigbee_switch_cluster *cluster,
                                   uint16_t attribute_id) {
     printf("Index at write attr: %d\r\n", cluster->switch_idx);
+    if (attribute_id == ZCL_ATTR_ONOFF_CONFIGURATION_SWITCH_HEARTBEAT) {
+        // Heartbeats are transient - never write them to NV, and do not
+        // restore relay_mode here. The controller re-applies its desired mode
+        // when it comes back.
+        last_heartbeat_ms = hal_millis();
+        heartbeat_seen    = true;
+        heartbeat_expired = false;
+        return;
+    }
     if (attribute_id == ZCL_ATTR_ONOFF_CONFIGURATION_SWITCH_RELAY_INDEX) {
         if (relay_clusters_cnt == 0) {
             cluster->relay_index = 0;

@@ -62,6 +62,18 @@ const romasku = {
             description: "When to turn on/off internal relay",
             entityCategory: "config",
         }),
+    heartbeat: (name, endpointName) =>
+        numeric({
+            name,
+            endpointNames: [endpointName],
+            cluster: "genOnOffSwitchCfg",
+            attribute: { ID: 0xff06, type: Zcl.DataType.UINT32 }, // uint32
+            description: "HA heartbeat: write the current Unix timestamp every few seconds. If no write arrives for 10 seconds, the buttons take back control of the relays",
+            valueMin: 0,
+            valueMax: 4294967295,
+            access: "ALL",
+            entityCategory: "config",
+        }),
     relayIndex: (name, endpointName, relay_cnt) =>
         enumLookup({
             name,
@@ -452,6 +464,7 @@ const definitions = [
                 {%- endfor -%}
             } }),
             {% set first_endpoint = device.switchNames[0] if device.switchNames else (device.relayNames[0] if device.relayNames else (device.coverSwitchNames[0] if device.coverSwitchNames else device.coverNames[0])) %}
+            romasku.heartbeat("heartbeat", "{{first_endpoint}}"),
             romasku.deviceConfig("device_config", "{{first_endpoint}}"),
             romasku.multiPressResetCount("multi_press_reset_count", "{{first_endpoint}}"),
             {% if device.has_dedicated_net_led %}
