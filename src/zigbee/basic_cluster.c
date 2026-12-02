@@ -1,4 +1,5 @@
 #include "basic_cluster.h"
+#include "base_components/led.h"
 #include "base_components/network_indicator.h"
 #include "build_date.h"
 #include "cluster_common.h"
@@ -45,6 +46,9 @@ void basic_cluster_callback_attr_write_trampoline(uint16_t attribute_id) {
     if (attribute_id == ZCL_ATTR_BASIC_MULTI_PRESS_RESET_COUNT) {
         device_params_set_multi_press_reset_count(g_multi_press_reset_count);
     }
+    if (attribute_id == ZCL_ATTR_BASIC_BACKLIGHT_STATE) {
+        backlight_set(backlight_state);
+    }
 }
 
 void basic_cluster_add_to_endpoint(zigbee_basic_cluster *cluster,
@@ -86,16 +90,23 @@ void basic_cluster_add_to_endpoint(zigbee_basic_cluster *cluster,
                ATTR_WRITABLE, device_config_str);
     SETUP_ATTR(12, ZCL_ATTR_BASIC_MULTI_PRESS_RESET_COUNT, ZCL_DATA_TYPE_UINT8,
                ATTR_WRITABLE, g_multi_press_reset_count);
+    uint8_t attr_index = 13;
     if (network_indicator.has_dedicated_led) {
-        SETUP_ATTR(13, ZCL_ATTR_BASIC_STATUS_LED_STATE, ZCL_DATA_TYPE_BOOLEAN,
-                   ATTR_WRITABLE, network_indicator.manual_state_when_connected);
+        SETUP_ATTR(attr_index, ZCL_ATTR_BASIC_STATUS_LED_STATE,
+                   ZCL_DATA_TYPE_BOOLEAN, ATTR_WRITABLE,
+                   network_indicator.manual_state_when_connected);
+        attr_index++;
+    }
+    if (backlight_configured) {
+        SETUP_ATTR(attr_index, ZCL_ATTR_BASIC_BACKLIGHT_STATE,
+                   ZCL_DATA_TYPE_BOOLEAN, ATTR_WRITABLE, backlight_state);
+        attr_index++;
     }
 
     endpoint->clusters[endpoint->cluster_count].cluster_id      = ZCL_CLUSTER_BASIC;
-    endpoint->clusters[endpoint->cluster_count].attribute_count =
-        network_indicator.has_dedicated_led ? 14 : 13;
-    endpoint->clusters[endpoint->cluster_count].attributes = cluster->attr_infos;
-    endpoint->clusters[endpoint->cluster_count].is_server  = 1;
+    endpoint->clusters[endpoint->cluster_count].attribute_count = attr_index;
+    endpoint->clusters[endpoint->cluster_count].attributes      = cluster->attr_infos;
+    endpoint->clusters[endpoint->cluster_count].is_server       = 1;
     endpoint->cluster_count++;
 
     device_params_load_from_nv();
@@ -118,6 +129,8 @@ void basic_cluster_store_attrs_to_nv() {
 
     hal_nvm_write(NV_ITEM_BASIC_CLUSTER_DATA, sizeof(zigbee_basic_cluster_config),
                   (uint8_t *)&nv_config_buffer);
+    hal_nvm_write(NV_ITEM_BACKLIGHT_STATE, sizeof(backlight_state),
+                  (uint8_t *)&backlight_state);
 }
 
 void basic_cluster_load_attrs_from_nv() {
@@ -130,4 +143,11 @@ void basic_cluster_load_attrs_from_nv() {
     }
     network_indicator.manual_state_when_connected =
         nv_config_buffer.network_led_on;
+
+    hal_nvm_status_t backlight_st =
+        hal_nvm_read(NV_ITEM_BACKLIGHT_STATE, sizeof(backlight_state),
+                     (uint8_t *)&backlight_state);
+    if (backlight_st == HAL_NVM_SUCCESS) {
+        backlight_set(backlight_state);
+    }
 }

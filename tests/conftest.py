@@ -8,6 +8,7 @@ import pytest
 from client import Event, StubProc
 
 from tests.zcl_consts import (
+    ZCL_ATTR_BASIC_BACKLIGHT_STATE,
     ZCL_ATTR_COVER_SWITCH_BINDED_MODE,
     ZCL_ATTR_COVER_SWITCH_COVER_INDEX,
     ZCL_ATTR_COVER_SWITCH_LOCAL_MODE,
@@ -25,6 +26,7 @@ from tests.zcl_consts import (
     ZCL_ATTR_WINDOW_COVERING_MOVING,
     ZCL_ATTR_WINDOW_COVERING_OPEN_DEADZONE,
     ZCL_ATTR_WINDOW_COVERING_OPEN_TIME,
+    ZCL_CLUSTER_BASIC,
     ZCL_CLUSTER_COVER_SWITCH_CONFIG,
     ZCL_CLUSTER_MULTISTATE_INPUT_BASIC,
     ZCL_CLUSTER_ON_OFF,
@@ -414,6 +416,21 @@ class Device:
             ZCL_CLUSTER_ON_OFF_SWITCH_CONFIG,
             ZCL_ATTR_ONOFF_CONFIGURATION_SWITCH_RELAY_MODE,
             relay_mode,
+        )
+
+    def zcl_backlight_set(self, endpoint: int, value: int) -> None:
+        self.write_zigbee_attr(
+            endpoint,
+            ZCL_CLUSTER_BASIC,
+            ZCL_ATTR_BASIC_BACKLIGHT_STATE,
+            value,
+        )
+
+    def zcl_backlight_get(self, endpoint: int) -> str:
+        return self.read_zigbee_attr(
+            endpoint,
+            ZCL_CLUSTER_BASIC,
+            ZCL_ATTR_BASIC_BACKLIGHT_STATE,
         )
 
     def zcl_switch_binding_mode_set(self, endpoint: int, binding_mode: int) -> None:

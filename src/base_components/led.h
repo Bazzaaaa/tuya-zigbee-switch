@@ -50,4 +50,19 @@ void led_off(led_t *led);
 void led_blink(led_t *led, uint16_t on_time_ms, uint16_t off_time_ms,
                uint16_t times);
 
+// Shared backlight (one LED for all buttons). I<pin> in the config string
+// creates it; it is deliberately not attached to a switch or a relay.
+#define BACKLIGHT_PULSE_MS    50
+
+extern uint8_t backlight_state;
+extern uint8_t backlight_configured;
+
+void backlight_init(led_t *led);
+uint8_t backlight_get(void);
+void backlight_set(uint8_t on);
+
+// Invert the backlight briefly, then restore the manual state. Called on
+// every button press. Ignored while a pulse is already active.
+void backlight_blink_on_press(void);
+
 #endif

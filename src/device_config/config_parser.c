@@ -111,7 +111,6 @@ void parse_config() {
     }
     memcpy(basic_cluster.modelId + 1, zb_model, basic_cluster.modelId[0]);
 
-    bool     has_dedicated_status_led = false;
     uint16_t debounce_ms = DEBOUNCE_DELAY_MS;
     char *   entry;
     for (entry = extract_next_entry(&cursor); *entry != '\0';
@@ -156,37 +155,16 @@ void parse_config() {
             network_indicator.leds[1]           = NULL;
             network_indicator.has_dedicated_led = true;
 
-            has_dedicated_status_led = true;
             leds_cnt++;
         } else if (entry[0] == 'I') {
+            // Shared backlight for all buttons. It is not an indicator LED
+            // for any switch or relay, and not a network status LED.
             hal_gpio_pin_t pin = hal_gpio_parse_pin(entry + 1);
             hal_gpio_init(pin, 0, HAL_GPIO_PULL_NONE);
             leds[leds_cnt].pin     = pin;
             leds[leds_cnt].on_high = entry[3] != 'i';
             led_init(&leds[leds_cnt]);
-
-            for (int index = 0; index < 4; index++) {
-                if (relay_clusters[index].indicator_led == NULL) {
-                    relay_clusters[index].indicator_led = &leds[leds_cnt];
-                    break;
-                }
-            }
-
-            for (int index = 0; index < 4; index++) {
-                if (switch_clusters[index].indicator_led == NULL) {
-                    switch_clusters[index].indicator_led = &leds[leds_cnt];
-                    break;
-                }
-            }
-
-            if (!has_dedicated_status_led) {
-                for (int index = 0; index < 4; index++) {
-                    if (network_indicator.leds[index] == NULL) {
-                        network_indicator.leds[index] = &leds[leds_cnt];
-                        break;
-                    }
-                }
-            }
+            backlight_init(&leds[leds_cnt]);
             leds_cnt++;
         } else if (entry[0] == 'S') {
             hal_gpio_pin_t  pin  = hal_gpio_parse_pin(entry + 1);

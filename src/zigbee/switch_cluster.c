@@ -91,19 +91,10 @@ static bool switch_cluster_has_valid_relay(const zigbee_switch_cluster *cluster)
 }
 
 static void switch_cluster_flash_indicator(zigbee_switch_cluster *cluster) {
-    if (cluster->indicator_led == NULL) {
-        return;
-    }
-    // Skip flash when relay is attached — the relay toggle itself changes the
-    // indicator, and the blink would race with sync_indicator_led.
-    if (cluster->relay_mode != ZCL_ONOFF_CONFIGURATION_RELAY_MODE_DETACHED &&
-        switch_cluster_has_valid_relay(cluster)) {
-        return;
-    }
-    // Only flash when LED is idle (not in "not connected" forever-blink)
-    if (cluster->indicator_led->blink_times_left == 0) {
-        led_blink(cluster->indicator_led, 50, 50, 1);
-    }
+    // The shared backlight belongs to no switch or relay. Every press on any
+    // button inverts it briefly, regardless of the current relay mode.
+    (void)cluster;
+    backlight_blink_on_press();
 }
 
 void switch_cluster_store_attrs_to_nv(zigbee_switch_cluster *cluster);
@@ -407,12 +398,6 @@ void switch_cluster_on_button_press(zigbee_switch_cluster *cluster) {
 }
 
 void switch_cluster_on_button_release(zigbee_switch_cluster *cluster) {
-    if (cluster->mode == ZCL_ONOFF_CONFIGURATION_SWITCH_TYPE_TOGGLE) {
-        // Only flash on release for toggles,
-        // for momentary flash on press only
-        switch_cluster_flash_indicator(cluster);
-    }
-
     if (cluster->mode == ZCL_ONOFF_CONFIGURATION_SWITCH_TYPE_TOGGLE) {
         // Toggle does not support modes (RISE, SHORT, LONG)
         if (cluster->relay_mode != ZCL_ONOFF_CONFIGURATION_RELAY_MODE_DETACHED) {

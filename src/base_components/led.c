@@ -63,3 +63,75 @@ void led_blink(led_t *led, uint16_t on_time_ms, uint16_t off_time_ms,
     hal_tasks_init(&led->blink_task);
     hal_tasks_schedule(&led->blink_task, on_time_ms);
 }
+
+uint8_t backlight_state      = 0;
+uint8_t backlight_configured = 0;
+
+static led_t *    backlight_led     = NULL;
+static uint8_t    backlight_pulsing = 0;
+static hal_task_t backlight_task    = { 0 };
+
+static void backlight_restore_handler(void *arg) {
+    (void)arg;
+    backlight_pulsing = 0;
+    if (backlight_led == NULL) {
+        return;
+    }
+    if (backlight_state) {
+        led_on(backlight_led);
+    } else {
+        led_off(backlight_led);
+    }
+}
+
+void backlight_init(led_t *led) {
+    backlight_led        = led;
+    backlight_state      = 0;
+    backlight_pulsing    = 0;
+    backlight_configured = led != NULL ? 1 : 0;
+
+    if (backlight_led != NULL) {
+        backlight_task.handler = backlight_restore_handler;
+        backlight_task.arg     = NULL;
+        hal_tasks_init(&backlight_task);
+        led_off(backlight_led);
+    }
+}
+
+uint8_t backlight_get(void) {
+    return backlight_state;
+}
+
+void backlight_set(uint8_t on) {
+    if (backlight_led == NULL) {
+        return;
+    }
+    if (backlight_pulsing) {
+        hal_tasks_unschedule(&backlight_task);
+        backlight_pulsing = 0;
+    }
+    backlight_state = on ? 1 : 0;
+    if (backlight_state) {
+        led_on(backlight_led);
+    } else {
+        led_off(backlight_led);
+    }
+}
+
+void backlight_blink_on_press(void) {
+    if (backlight_led == NULL || backlight_pulsing) {
+        return;
+    }
+    // Never disturb an active blink (e.g. the "not connected" indicator).
+    if (backlight_led->blink_times_left != 0) {
+        return;
+    }
+
+    backlight_pulsing = 1;
+    uint8_t inverted = !backlight_state;
+    hal_gpio_write(backlight_led->pin,
+                   inverted ? backlight_led->on_high : !backlight_led->on_high);
+    backlight_led->on = inverted;
+
+    hal_tasks_schedule(&backlight_task, BACKLIGHT_PULSE_MS);
+}
