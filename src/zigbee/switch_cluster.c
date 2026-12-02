@@ -37,11 +37,11 @@ zigbee_switch_cluster *switch_cluster_by_endpoint[10];
 
 // HA writes the heartbeat attribute periodically over Z2M. If it stops for
 // longer than this, the buttons take back control of the relays ("dumb" mode).
-#define HEARTBEAT_TIMEOUT_MS 10000
+#define HEARTBEAT_TIMEOUT_MS    10000
 
-static uint32_t last_heartbeat_ms  = 0;
-static bool     heartbeat_seen     = false;
-static bool     heartbeat_expired  = false;
+static uint32_t last_heartbeat_ms = 0;
+static bool     heartbeat_seen    = false;
+static bool     heartbeat_expired = false;
 
 static void sync_switch_indicator_led(zigbee_switch_cluster *cluster) {
     if (cluster->indicator_led == NULL) {

@@ -161,11 +161,12 @@
 #define ZCL_ONOFF_CONFIGURATION_RELAY_MODE_SHORT                       0x03
 // Relay mode used at boot, on network loss and when the HA heartbeat expires:
 // the button controls the relay normally. Never restored from NV.
-#define ZCL_ONOFF_CONFIGURATION_RELAY_MODE_DEFAULT                     ZCL_ONOFF_CONFIGURATION_RELAY_MODE_SHORT
+#define ZCL_ONOFF_CONFIGURATION_RELAY_MODE_DEFAULT \
+        ZCL_ONOFF_CONFIGURATION_RELAY_MODE_SHORT
 
-#define ZCL_ONOFF_CONFIGURATION_BINDED_MODE_RISE                       0x01
-#define ZCL_ONOFF_CONFIGURATION_BINDED_MODE_LONG                       0x02
-#define ZCL_ONOFF_CONFIGURATION_BINDED_MODE_SHORT                      0x03
+#define ZCL_ONOFF_CONFIGURATION_BINDED_MODE_RISE     0x01
+#define ZCL_ONOFF_CONFIGURATION_BINDED_MODE_LONG     0x02
+#define ZCL_ONOFF_CONFIGURATION_BINDED_MODE_SHORT    0x03
 
 
 // Level cluster
