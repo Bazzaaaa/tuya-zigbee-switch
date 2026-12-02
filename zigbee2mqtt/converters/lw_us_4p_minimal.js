@@ -183,6 +183,18 @@ const romasku = {
             access: "ALL",
             entityCategory: "config",
         }),
+    backlight: (name, endpointName) =>
+        binary({
+            name,
+            endpointName,
+            valueOn: ["ON", 1],
+            valueOff: ["OFF", 0],
+            cluster: "genBasic",
+            attribute: {ID: 0xff03, type: 0x10},  // Boolean
+            description: "Shared backlight for all four buttons. Inverts briefly on each button press",
+            access: "ALL",
+            entityCategory: "config",
+        }),
     multiPressResetCount: (name, endpointName) =>
         numeric({
             name,
@@ -460,19 +472,13 @@ const definitions = [
             ]),
             // HA liveness: one shared heartbeat for all four gangs
             romasku.heartbeat("heartbeat", "switch_0"),
-            // LEDs: network LED on B5, shared blue backlight on C4 (wired as relay 1's indicator)
+            // LEDs: dedicated network LED on B5, one shared backlight on C4
             romasku.networkIndicator("network_led", "switch_0"),
-            romasku.relayIndicator("backlight", "relay_0"),
-            romasku.relayIndicatorMode("backlight_mode", "relay_0"),
-            // Only while testing: pinout string and button behaviour settings
+            romasku.backlight("backlight", "switch_0"),
+            // Pinout string is kept for setup/testing; button mode/action are
+            // fixed in the device config and not exposed.
             ...(SETUP_MODE
-                ? [
-                    romasku.deviceConfig("device_config", "switch_0"),
-                    ...[0, 1, 2, 3].flatMap((n) => [
-                        romasku.switchMode(`switch_${n}_mode`, `switch_${n}`),
-                        romasku.switchAction(`switch_${n}_action_mode`, `switch_${n}`),
-                    ]),
-                ]
+                ? [romasku.deviceConfig("device_config", "switch_0")]
                 : []),
         ],
         meta: { multiEndpoint: true },
@@ -545,16 +551,6 @@ const definitions = [
                 max: constants.repInterval.MAX,
                 change: 1,
             });
-
-            await endpoint5.configureReporting("genOnOff", [
-                {
-                    attribute: {ID: 0xff02, type: 0x10}, // Boolean
-                    minimumReportInterval: 0,
-                    maximumReportInterval: constants.repInterval.MAX,
-                    reportableChange: 1,
-                },
-            ]);
-
 
         },
         ota: true,
