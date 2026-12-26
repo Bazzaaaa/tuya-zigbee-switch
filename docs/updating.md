@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **For the UNSH LW-US-4P use [lw-us-4p/install.md](lw-us-4p/install.md).** This generic upstream guide has been pointed at this fork's branch `add-unsh-lw-us-4p`, but only the router index applies; the end-device indexes are empty and there is no `-FORCE` need for stock conversion.
+
 *Open the **Outline** (table of contents) from the top right.*  
 
 # Updating OTA
@@ -11,7 +14,7 @@ This page describes **converting** and **updating** supported devices **wireless
 > [!CAUTION]  
 > The main branch is generally safe. However, bugs in the code **can brick your device**.  
 > - Recover or restore: [flashing/](./flashing/)  
-> - Restoring the original FW requires a memory dump of the stock device: [`bin/_factory/`](../bin/_factory/)
+> - Restoring the original FW requires a memory dump of the stock device. **This fork has none** (`bin/_factory/` was removed; the stock flash was never dumped).
 
 - To receive custom FW updates, your ZHA / Z2M instance must have a **custom OTA index** applied.  
 - To use the new features, you must **download and regularly update the quirks / converters / extensions**.  
@@ -139,7 +142,7 @@ The available indexes **for the main branch** are:
 - Both L and L+N switches get Router FW
 - Both stock and custom FW devices receive updates
 ```
-https://raw.githubusercontent.com/romasku/tuya-zigbee-switch/refs/heads/main/zigbee2mqtt/ota/index_router.json
+https://raw.githubusercontent.com/Bazzaaaa/tuya-zigbee-switch/refs/heads/add-unsh-lw-us-4p/zigbee2mqtt/ota/index_router.json
 ```
 </details>
 
@@ -151,7 +154,7 @@ https://raw.githubusercontent.com/romasku/tuya-zigbee-switch/refs/heads/main/zig
 - Only custom FW devices receive updates
 - Useful for switching between operation modes or branches
 ```
-https://raw.githubusercontent.com/romasku/tuya-zigbee-switch/refs/heads/main/zigbee2mqtt/ota/index_router-FORCE.json
+https://raw.githubusercontent.com/Bazzaaaa/tuya-zigbee-switch/refs/heads/add-unsh-lw-us-4p/zigbee2mqtt/ota/index_router-FORCE.json
 ```
 </details>
 
@@ -162,7 +165,7 @@ https://raw.githubusercontent.com/romasku/tuya-zigbee-switch/refs/heads/main/zig
 - L+N switches do not get anything
 - Both stock and custom FW devices receive updates
 ```
-https://raw.githubusercontent.com/romasku/tuya-zigbee-switch/refs/heads/main/zigbee2mqtt/ota/index_end_device.json
+https://raw.githubusercontent.com/Bazzaaaa/tuya-zigbee-switch/refs/heads/add-unsh-lw-us-4p/zigbee2mqtt/ota/index_end_device.json
 ```
 </details>
 
@@ -175,7 +178,7 @@ https://raw.githubusercontent.com/romasku/tuya-zigbee-switch/refs/heads/main/zig
 - Only custom FW devices receive updates
 - Useful for switching between operation modes or branches
 ```
-https://raw.githubusercontent.com/romasku/tuya-zigbee-switch/refs/heads/main/zigbee2mqtt/ota/index_end_device-FORCE.json
+https://raw.githubusercontent.com/Bazzaaaa/tuya-zigbee-switch/refs/heads/add-unsh-lw-us-4p/zigbee2mqtt/ota/index_end_device-FORCE.json
 ```
 </details>
 <br>
@@ -246,9 +249,9 @@ _Or your custom path if you changed it in `homed-zigbee.conf` file (`device/exte
 
 </details>
 
-[quirks]: https://github.com/romasku/tuya-zigbee-switch/tree/main/zha
-[converters]: https://github.com/romasku/tuya-zigbee-switch/tree/main/zigbee2mqtt/converters
-[extensions]: https://github.com/romasku/tuya-zigbee-switch/tree/main/homed
+[quirks]: https://github.com/Bazzaaaa/tuya-zigbee-switch/tree/add-unsh-lw-us-4p/zha
+[converters]: https://github.com/Bazzaaaa/tuya-zigbee-switch/tree/add-unsh-lw-us-4p/zigbee2mqtt/converters
+[extensions]: https://github.com/Bazzaaaa/tuya-zigbee-switch/tree/add-unsh-lw-us-4p/homed
 [zha_tips]: https://github.com/romasku/tuya-zigbee-switch/issues/62
 [zha-device-handlers]: https://github.com/zigpy/zha-device-handlers
 [zigbee-herdsman-converters]: https://github.com/Koenkk/zigbee-herdsman-converters

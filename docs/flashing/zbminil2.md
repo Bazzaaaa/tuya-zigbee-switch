@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Upstream document.** Inherited from [romasku/tuya-zigbee-switch](https://github.com/romasku/tuya-zigbee-switch) and not rewritten for this fork. It mostly describes other devices. For the UNSH LW-US-4P start at the [readme](../../readme.md).
+
 # How to Flash ZBMINIL2
 
 **Flashing custom firmware on ZBMINIL2 is irreversible**

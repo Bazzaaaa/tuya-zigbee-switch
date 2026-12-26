@@ -49,7 +49,7 @@ Attach the wires to your UART as follows:
 
 ### Step 3: Flash the Firmware
 
-Download the full firmware for your device from [bin/](https://github.com/romasku/tuya-zigbee-switch/raw/refs/heads/main/bin).  
+Download the full firmware for your device from [bin/](https://github.com/Bazzaaaa/tuya-zigbee-switch/tree/add-unsh-lw-us-4p/bin).  
 
 Plug the UART into your PC, then open pvvx's [web flasher](https://pvvx.github.io/ATC_MiThermometer/USBCOMFlashTx.html).  
 

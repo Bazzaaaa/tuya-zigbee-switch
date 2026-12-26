@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Upstream document.** Inherited from [romasku/tuya-zigbee-switch](https://github.com/romasku/tuya-zigbee-switch) and not rewritten for this fork. It mostly describes other devices. For the UNSH LW-US-4P start at the [readme](../readme.md).
+
 # Frequently Asked Questions
 
 <details open>
@@ -68,7 +71,7 @@ Is it possible to revert to stock firmware?
 
 Reverting to stock firmware is only possible via **wired flashing.**  
 It additionally requires a **memory dump of the original device.**  
-*Some backups are available in [`bin/_factory/`](../bin/_factory/)*
+*Upstream kept factory backups in `bin/_factory/`. This fork has none (removed; the LW-US-4P stock flash was never dumped).*
 
 Follow the same steps outlined in [flashing/](./flashing/), as you would for custom firmware.
 

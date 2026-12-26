@@ -8,11 +8,11 @@ To flash the device, you'll need a special OTA update that can be applied to the
 
 - Router: 
 ```
-https://github.com/romasku/tuya-zigbee-switch/raw/refs/heads/main/zigbee2mqtt/ota/index_router-FORCE.json
+https://github.com/Bazzaaaa/tuya-zigbee-switch/raw/refs/heads/add-unsh-lw-us-4p/zigbee2mqtt/ota/index_router-FORCE.json
 ```
 - EndDevice: 
 ```
-https://github.com/romasku/tuya-zigbee-switch/raw/refs/heads/main/zigbee2mqtt/ota/index_end_device-FORCE.json
+https://github.com/Bazzaaaa/tuya-zigbee-switch/raw/refs/heads/add-unsh-lw-us-4p/zigbee2mqtt/ota/index_end_device-FORCE.json
 ``` 
 
 Then, update the end of the `configuration.yaml` file in Zigbee2MQTT as follows:

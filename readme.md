@@ -1,96 +1,65 @@
-[![GitHub stars](https://img.shields.io/github/stars/romasku/tuya-zigbee-switch.svg?style=flat&label=Stars&color=yellow)](https://github.com/romasku/tuya-zigbee-switch/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/romasku/tuya-zigbee-switch.svg?label=Issues)](https://github.com/romasku/tuya-zigbee-switch/issues)
-[![StandWithUkraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://github.com/vshymanskyy/StandWithUkraine/blob/main/docs/README.md)
-[![Discord](https://img.shields.io/discord/1405486711412359278.svg?logo=discord&logoColor=white&label=Chat&color=blue)](https://discord.gg/4HAg2Fr565)
+# Custom Zigbee firmware for the UNSH LW-US-4P 4-gang touch switch
 
-# 🔓 Custom firmware for the UNSH LW-US-4P switch
+This repository is a **single-device fork** of [romasku/tuya-zigbee-switch](https://github.com/romasku/tuya-zigbee-switch). It builds open-source Zigbee firmware for one product: a generic AliExpress "UNSH" 4-gang touch wall switch (board `LW-US-4P_V1.2_20260603`, Tuya ZTU module with a Telink TLSR8258, stock identity `_TZ3000_ggl9xhem` / `TS0004`).
 
-Focused fork of [romasku/tuya-zigbee-switch](https://github.com/romasku/tuya-zigbee-switch)
-with firmware, Z2M integration and tooling for one device only:
+It is **not** a general-purpose fork. All other devices, Silicon Labs targets and factory dumps were removed. If you want the full multi-device project, use upstream.
 
-- **UNSH LW-US-4P** 4-gang touch switch (ZTU / TLSR8258, `_TZ3000_ggl9xhem`)
-  — see [supported_devices.md](./docs/supported_devices.md)
-- Build it with `BOARD=SWITCH_UNSH_LW_US_4P make board/build`
+> **Where the work is:** all device work lives on the branch **`add-unsh-lw-us-4p`**. The `main` branch only holds upstream code plus the build workflow.
 
-## 🤔 Why?
+## Goal
 
-The main driver for this project was a **frustrating bug in the factory firmware:**
+Replace the stock firmware over the air with firmware that has, per gang:
 
-> When you pressed one button, the device shortly ignored input from the others.  
-> As a result, simultaneously **pressing two buttons toggled a single relay.**
+- a **decoupled (detached) mode**, so a button press can be handled by Home Assistant instead of directly switching its relay;
+- a **small Home Assistant entity set** (relay state, press action, decoupling dropdown);
+- a **safe fallback**: with no Zigbee or no Home Assistant, the buttons act as a normal toggle switch.
 
-Users also consider this _the missing piece of a reliable smart home,_ because it allows **using a light switch as a Zigbee remote**.
+Plus control of the network LED and the shared blue backlight. The stack is Zigbee2MQTT.
 
-> Most cheap switches on the market don't allow **binding to other devices** out-of-the-box.
+## Status at a glance
 
-## ✨ Features
+| Area | State |
+|---|---|
+| Device definition and pinout | Done (continuity-tested; some items unverified) |
+| Firmware build and OTA images | Done (CI, manual workflow) |
+| Fail-safe relay mode and HA heartbeat | Done, unit-tested (239 tests passing) |
+| Network LED and shared backlight | Done in firmware |
+| Z2M converter (trimmed entities) | Done; `SETUP_MODE` still on |
+| **Verification on real hardware** | **Not recorded yet.** See the checklist |
+| Merge to `main`, upstream PR, stock dump | To do / optional |
 
-### Already implemented
-- **Super fast reaction time** (choose action moment: press / release)
-- **Detached mode** (unlink switch and relay)
-- **Outgoing binds**  (remotely control Zigbee lights - state & brightness)
-- Supports **all button types**: toggle, momentary NO, momentary NC
-- Configurable **Long press** for push-switches (action & duration)
-- Custom **switch action modes** (sync: switch position - relay state - bound devices)
-- Both **Router** & **EndDevice** modes for no-Neutral devices
-- **Power-on behavior** (on, off, previous, toggle)
-- **Wireless flashing and updating** (OTA from original fw, further OTA updates)
-- Multiple **reset options** (configurable multi-press count, on-board button)
-- **Wireless switches** (battery-powered remotes)
-- **Curtain modules**
+Details, the hardware checklist, open questions and the decisions log: **[docs/lw-us-4p/status.md](docs/lw-us-4p/status.md)**.
 
-### Work in progress
-- FW-level multi-press (double or triple click) - [progress](https://github.com/romasku/tuya-zigbee-switch/pull/380)
-- Countdown timers (on_with_timed_off)
-- Inching (pulse relay output)
-- Scenes (send and receive)
-- Power monitoring - [progress](https://github.com/romasku/tuya-zigbee-switch/pull/314)
-- Touchlink
-- Integrate converters with Z2M
-- Integrate updates with Z2M
+## Warnings
 
-## 📲 Installation
+- **No way back.** The stock firmware was never dumped. Try a spare unit first.
+- The board's low-voltage side is **not isolated from mains**. Only work on it unplugged and isolated.
+- Several assumptions are unconfirmed on hardware (gang order, touch polarity, stock OTA IDs, router/neutral settings). Read the status page before relying on it.
 
-If your device is already on [**supported_devices.md**](./docs/supported_devices.md), the firmware can be **installed**:
+## Quick start (OTA from stock, Zigbee2MQTT)
 
-- wirelessly on Z2M / ZHA (only Telink devices): [updating.md](./docs/updating.md)
-- by wire: [flashing/](./docs/flashing/)
+1. Load `tuya_with_ota.js` and `lw_us_4p_minimal.js` from `zigbee2mqtt/converters/` as external converters.
+2. In Z2M, set the OTA index override to
+   `https://raw.githubusercontent.com/Bazzaaaa/tuya-zigbee-switch/refs/heads/add-unsh-lw-us-4p/zigbee2mqtt/ota/index_router.json`
+   (not the `-FORCE` file).
+3. Update the switch from its OTA tab.
 
-Otherwise, check [contribute/porting.md](./docs/contribute/porting.md).
+Full steps and caveats: **[docs/lw-us-4p/install.md](docs/lw-us-4p/install.md)**.
 
-## 📑 Documentation
+## Documentation
 
-**Information and diagrams are available in [docs/](./docs/)**
+| Document | Read it for |
+|---|---|
+| [docs/lw-us-4p/status.md](docs/lw-us-4p/status.md) | What's done, in progress and to do; verification checklist; open questions |
+| [docs/lw-us-4p/hardware.md](docs/lw-us-4p/hardware.md) | Board, pinout, config string, programming pads |
+| [docs/lw-us-4p/install.md](docs/lw-us-4p/install.md) | Flashing via Zigbee2MQTT OTA |
+| [docs/lw-us-4p/home-assistant.md](docs/lw-us-4p/home-assistant.md) | Entities, relay modes, fail-safe behaviour |
+| [docs/usage/heartbeat.md](docs/usage/heartbeat.md) | Heartbeat setup and example automations |
+| [docs/lw-us-4p/development.md](docs/lw-us-4p/development.md) | Repo map, building, tests, differences from upstream |
+| [docs/upstream_readme.md](docs/upstream_readme.md) | The original upstream readme |
 
-Some quick links:
-- ❓ [**faq.md**](./docs/faq.md) ⬅ *Troubleshoot*
-- 🚨 ️[known_issues.md](./docs/known_issues.md)
-- 📝 [changelog_fw.md](./docs/changelog_fw.md)
-- 🛠️ [contribute/](./docs/contribute/)
-- ⚙️ [usage/](./docs/usage/)
-  - [endpoints.md](./docs/usage/endpoints.md) 
-  - [change_device_type.md](./docs/usage/change_device_type.md)
-  - [heartbeat.md](./docs/usage/heartbeat.md) (HA heartbeat → dumb-mode fallback)
+Other files under `docs/` (`faq.md`, `known_issues.md`, `changelog_fw.md`, `updating.md`, `contribute/`, `flashing/`) are inherited from upstream and mostly describe other devices.
 
-## 💬 Chat
+## Credits and licence
 
-Discuss, troubleshoot and follow the updates on Discord 🙂
-
-[![Discord](https://discord.com/api/guilds/1405486711412359278/widget.png?style=banner3)](https://discord.gg/4HAg2Fr565)
-
-## 🙏 Acknowledgements
-
-- [doctor64/tuyaZigbee](https://github.com/doctor64/tuyaZigbee)  
-  ⤷ fw for other Tuya Zigbee devices (helpful examples)
-- [medium.com/@omaslyuchenko](https://medium.com/@omaslyuchenko)  
-  ⤷ **Hello Zigbee World** series (very useful Zigbee programming guides)
-
-## ⭐ Star History
-
-<a href="https://www.star-history.com/#romasku/tuya-zigbee-switch&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=romasku/tuya-zigbee-switch&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=romasku/tuya-zigbee-switch&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=romasku/tuya-zigbee-switch&type=Date" />
- </picture>
-</a>
+Firmware base and tooling by [romasku](https://github.com/romasku/tuya-zigbee-switch) and contributors; this fork adds the LW-US-4P device and the behaviour above. See [LICENSE](LICENSE).

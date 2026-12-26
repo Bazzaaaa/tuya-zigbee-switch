@@ -13,7 +13,7 @@ the relay modes again — that keeps "dumb" the safe default.
 
 - Firmware from this branch (`add-unsh-lw-us-4p`).
 - The trimmed Z2M converter `zigbee2mqtt/converters/lw_us_4p_minimal.js`
-  installed as an external converter. See [updating.md](../updating.md#z2m-steps)
+  installed as an external converter. See [updating.md](../lw-us-4p/install.md)
   (`enable_external_js: true` is required).
 - After installing the converter: restart Z2M, then Interview + Reconfigure
   the device so the new `heartbeat` entity appears.
@@ -24,6 +24,9 @@ A writable number entity `number.<device>_heartbeat` on the first switch
 endpoint. It maps to ZCL cluster `genOnOffSwitchCfg` (`0x0007`), attribute
 `0xff06` (uint32). The value is not interpreted by the firmware — only the
 time of the write matters. Unix timestamp seconds are a convenient value.
+
+> [!NOTE]
+> The 10 s timeout is **armed only after the first heartbeat received since the switch booted**. A later heartbeat does not restore decoupling after an expiry: Home Assistant must set the relay mode again (see the automations below).
 
 ## Home Assistant setup
 

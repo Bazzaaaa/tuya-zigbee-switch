@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Upstream document.** Inherited from [romasku/tuya-zigbee-switch](https://github.com/romasku/tuya-zigbee-switch) and not rewritten for this fork. It mostly describes other devices. For the UNSH LW-US-4P start at the [readme](../readme.md).
+
 *Open the **Outline** (table of contents) from the top right.*  
 
 # ⚠️ Open issues
